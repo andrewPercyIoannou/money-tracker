@@ -646,3 +646,163 @@ h4 {
   right: 50px;
   transform: translateY(-50%);
 }
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  background: white;
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid #e0e4f0;
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  justify-content: center;
+}
+
+.auth-card h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-card input {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #d0d6e8;
+  font-size: 14px;
+  color: #121358;
+  outline: none;
+  background: #f8f9fc;
+}
+
+.auth-card input:focus {
+  border-color: #2f578a;
+}
+
+.auth-card button {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: #121358;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.auth-card button:hover {
+  background: #232f72;
+}
+
+.auth-error {
+  background: #fdecea;
+  color: #c0392b;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  border: 1px solid #f5c6c6;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #2f578a;
+}
+
+.auth-switch a {
+  color: #121358;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.logout-btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: none;
+  border: 1px solid #d0d6e8;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  color: #2f578a;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #f0f4f8;
+}
+
+.character {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.character-face {
+  width: 80px;
+  height: 80px;
+  background: #f5c842;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px solid #e0a800;
+  position: relative;
+}
+
+.character-eyes {
+  display: flex;
+  gap: 16px;
+}
+
+.eye {
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+}
+
+.pupil {
+  width: 8px;
+  height: 8px;
+  background: #121358;
+  border-radius: 50%;
+  transition: transform 0.05s ease;
+}
+
+.character-mouth {
+  width: 24px;
+  height: 10px;
+  border: 3px solid #e0a800;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+
+.character-hands-cover {
+  font-size: 32px;
+}

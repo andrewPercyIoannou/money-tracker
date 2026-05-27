@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import Summary from "./components/Summary";
 import ExpenseForm from "./components/ExpenseForm";
@@ -9,10 +9,33 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import MonthlyChart from "./components/MonthlyChart";
 import DateReport from "./components/DateReport";
+import Login from "./components/Login";
+import Register from "./components/Register";
+import { getToken, isLoggedIn, removeToken } from "./auth";
 
 const API = "http://localhost:3000/api";
 
+axios.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      removeToken();
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  },
+);
+
 function App() {
+  const [loggedIn, setLoggedIn] = useState(isLoggedIn());
   const [expenses, setExpenses] = useState([]);
   const [allowance, setAllowance] = useState(0);
 
@@ -27,38 +50,70 @@ function App() {
   }
 
   useEffect(() => {
-    fetchExpenses();
-    fetchAllowance();
-  }, []);
+    if (loggedIn) {
+      fetchExpenses();
+      fetchAllowance();
+    }
+  }, [loggedIn]);
+
+  function handleLogin() {
+    setLoggedIn(true);
+  }
+
+  function handleLogout() {
+    removeToken();
+    setLoggedIn(false);
+  }
 
   return (
     <>
-      <Header />
+      {loggedIn && <Header onLogout={handleLogout} />}
       <Routes>
+        <Route
+          path="/login"
+          element={<Login API={API} onLogin={handleLogin} />}
+        />
+        <Route
+          path="/register"
+          element={<Register API={API} onLogin={handleLogin} />}
+        />
         <Route
           path="/"
           element={
-            <div className="app">
-              <Allowance
-                allowance={allowance}
-                onUpdate={fetchAllowance}
-                API={API}
-              />
-              <Summary expenses={expenses} allowance={allowance} />
-              <ExpenseForm onAdd={fetchExpenses} API={API} />
-              <ExpenseList
-                expenses={expenses}
-                onUpdate={fetchExpenses}
-                API={API}
-              />
-            </div>
+            loggedIn ? (
+              <div className="app">
+                <Allowance
+                  allowance={allowance}
+                  onUpdate={fetchAllowance}
+                  API={API}
+                />
+                <Summary expenses={expenses} allowance={allowance} />
+                <ExpenseForm onAdd={fetchExpenses} API={API} />
+                <ExpenseList
+                  expenses={expenses}
+                  onUpdate={fetchExpenses}
+                  API={API}
+                />
+              </div>
+            ) : (
+              <Navigate to="/login" />
+            )
           }
         />
-        <Route path="/chart" element={<MonthlyChart API={API} />} />
-        import DateReport from "./components/DateReport";
-        <Route path="/date/:date" element={<DateReport API={API} />} />
+        <Route
+          path="/chart"
+          element={
+            loggedIn ? <MonthlyChart API={API} /> : <Navigate to="/login" />
+          }
+        />
+        <Route
+          path="/date/:date"
+          element={
+            loggedIn ? <DateReport API={API} /> : <Navigate to="/login" />
+          }
+        />
       </Routes>
-      <Footer />
+      {loggedIn && <Footer />}
     </>
   );
 }

@@ -2,6 +2,23 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../db");
 
+// GET all expenses for current month
+router.get("/", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT * FROM expenses 
+       WHERE user_id = $1
+       AND EXTRACT(MONTH FROM date) = EXTRACT(MONTH FROM NOW())
+       AND EXTRACT(YEAR FROM date) = EXTRACT(YEAR FROM NOW())
+       ORDER BY date DESC, created_at DESC`,
+      [req.user.id],
+    );
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET daily spending totals for current month
 router.get("/monthly-summary", async (req, res) => {
   try {
@@ -10,23 +27,12 @@ router.get("/monthly-summary", async (req, res) => {
         DATE(date) as day,
         SUM(amount) as total
        FROM expenses
-       WHERE EXTRACT(MONTH FROM date) = EXTRACT(MONTH FROM NOW())
+       WHERE user_id = $1
+       AND EXTRACT(MONTH FROM date) = EXTRACT(MONTH FROM NOW())
        AND EXTRACT(YEAR FROM date) = EXTRACT(YEAR FROM NOW())
        GROUP BY DATE(date)
        ORDER BY day ASC`,
-    );
-    res.json(result.rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-// GET expenses for a specific date
-router.get("/by-date", async (req, res) => {
-  try {
-    const { date } = req.query;
-    const result = await pool.query(
-      `SELECT * FROM expenses WHERE DATE(date) = $1 ORDER BY created_at ASC`,
-      [date],
+      [req.user.id],
     );
     res.json(result.rows);
   } catch (err) {
@@ -34,14 +40,13 @@ router.get("/by-date", async (req, res) => {
   }
 });
 
-// GET all expenses for current month
-router.get("/", async (req, res) => {
+// GET expenses for a specific date
+router.get("/by-date", async (req, res) => {
   try {
+    const { date } = req.query;
     const result = await pool.query(
-      `SELECT * FROM expenses 
- WHERE EXTRACT(MONTH FROM date) = EXTRACT(MONTH FROM NOW())
- AND EXTRACT(YEAR FROM date) = EXTRACT(YEAR FROM NOW())
- ORDER BY date DESC, created_at DESC`,
+      `SELECT * FROM expenses WHERE user_id = $1 AND DATE(date) = $2 ORDER BY created_at ASC`,
+      [req.user.id, date],
     );
     res.json(result.rows);
   } catch (err) {
@@ -54,9 +59,9 @@ router.post("/", async (req, res) => {
   try {
     const { amount, category, description, date } = req.body;
     const result = await pool.query(
-      `INSERT INTO expenses (amount, category, description, date) 
-       VALUES ($1, $2, $3, $4) RETURNING *`,
-      [amount, category, description, date],
+      `INSERT INTO expenses (amount, category, description, date, user_id) 
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
+      [amount, category, description, date, req.user.id],
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -71,8 +76,8 @@ router.put("/:id", async (req, res) => {
     const { amount, category, description, date } = req.body;
     const result = await pool.query(
       `UPDATE expenses SET amount=$1, category=$2, description=$3, date=$4 
-       WHERE id=$5 RETURNING *`,
-      [amount, category, description, date, id],
+       WHERE id=$5 AND user_id=$6 RETURNING *`,
+      [amount, category, description, date, id, req.user.id],
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -84,7 +89,10 @@ router.put("/:id", async (req, res) => {
 router.delete("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    await pool.query("DELETE FROM expenses WHERE id=$1", [id]);
+    await pool.query("DELETE FROM expenses WHERE id=$1 AND user_id=$2", [
+      id,
+      req.user.id,
+    ]);
     res.json({ message: "Expense deleted" });
   } catch (err) {
     res.status(500).json({ error: err.message });

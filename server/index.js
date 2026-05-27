@@ -1,17 +1,21 @@
 const express = require("express");
 const cors = require("cors");
-const expensesRouter = require("./routes/expenses");
-const settingsRouter = require("./routes/settings");
 require("dotenv").config();
 const pool = require("./db");
+
+const authRouter = require("./routes/auth");
+const expensesRouter = require("./routes/expenses");
+const settingsRouter = require("./routes/settings");
+const authMiddleware = require("./middleware/auth");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use("/api/expenses", expensesRouter);
-app.use("/api/settings", settingsRouter);
 
-// test route to check db connection
+app.use("/api/auth", authRouter);
+app.use("/api/expenses", authMiddleware, expensesRouter);
+app.use("/api/settings", authMiddleware, settingsRouter);
+
 app.get("/api/test", async (req, res) => {
   try {
     const result = await pool.query("SELECT NOW()");
